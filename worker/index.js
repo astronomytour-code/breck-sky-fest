@@ -1,10 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import { adminKeyDigest } from './admin-auth.js';
+import { mondayStargazing } from '../src/data/monday-stargazing.js';
 const events={
   frisco:{id:'frisco-2026-11-27',label:'Frisco · 11/27',details:'Frisco Historic Park · Friday, November 27, 2026 · 5:30–7:30 PM MST.',slug:'frisco-historic-park-stargazing',closedMessage:'Frisco registration is closed. Free Monday RSVPs are open at /rsvp/monday/.'},
   boec:{id:'boec-2026-11-11',label:'BOEC public stargazing · 11/11',details:'Public accessible stargazing with BOEC · Wednesday, November 11, 2026 · 5:30–7:00 PM MST · BOEC Wilderness Campus',slug:'accessible-astronomy-boec',closedMessage:'Registration for November 11 BOEC stargazing is closed.'},
   breck:{id:'breck-2026-11-28',label:'Breck Ski Resort main program · 11/28',details:'Main Festival Stargazing · Breckenridge Ski Resort · Quicksilver chair base area · Saturday, November 28, 2026 · 6:00–7:30 PM MST.',slug:'community-stargazing',closedMessage:'Saturday free stargazing is postponed. Free Monday RSVPs are open at /rsvp/monday/.'},
-  monday:{id:'breck-2026-11-30',label:'Breck weather backup · 11/30',details:'Breck Sky Fest Main Stargazing · Beaver Run Resort, Breckenridge · Monday, November 30, 2026 · 5:30–7:15 PM MST.',slug:'weather-backup-stargazing'}
+  monday:{id:'breck-2026-11-30',label:'Breck weather backup · 11/30',details:`Breck Sky Fest Main Stargazing · ${mondayStargazing.date} · ${mondayStargazing.time} · ${mondayStargazing.venue}.`,slug:'weather-backup-stargazing',mapUrl:mondayStargazing.mapUrl}
 };
 const retiredProgramRoutes = new Map([
   ['/program/sky-day', '/program/community-stargazing/'],
@@ -64,7 +65,9 @@ export default {
         const ipHash=await digest((request.headers.get('CF-Connecting-IP')||'local')+new Date().toISOString().slice(0,10));
         const saved=await env.RSVP_STORE.get(env.RSVP_STORE.idFromName(selectedEvent.id)).fetch('https://rsvp.internal/',{method:'POST',body:JSON.stringify({name,email,people,ipHash,accessibility,phone})});
         if(request.headers.get('Accept')?.includes('application/json')||!saved.ok)return saved;
-        const data=await saved.json();return new Response(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>RSVP saved | Breck Sky Fest</title><link rel="stylesheet" href="/styles.css"><main style="max-width:650px;margin:60px auto;padding:24px"><h1>Your RSVP is saved.</h1><p>${selectedEvent.details}</p><p>${event==='frisco'?'Drop in anytime during the evening. We’ll use your email for important weather updates.':'We’ll use your email for program details and important weather updates.'}</p><p>Reference: ${data.id}</p><a href="/program/${selectedEvent.slug}/">Back to event details</a></main></html>`,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
+        const data=await saved.json();
+        const directions=selectedEvent.mapUrl ? `<p><a href="${selectedEvent.mapUrl}">Open the meeting point in Google Maps</a></p>` : '';
+        return new Response(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>RSVP saved | Breck Sky Fest</title><link rel="stylesheet" href="/styles.css"><main style="max-width:650px;margin:60px auto;padding:24px"><h1>Your RSVP is saved.</h1><p>${selectedEvent.details}</p><p>We’ll use your email for program details and important weather updates.</p><p>Reference: ${data.id}</p>${directions}<a href="/program/${selectedEvent.slug}/">Back to event details</a></main></html>`,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
       }catch{return json({error:'Your RSVP could not be saved. Please try again or email Luke@AstroTours.org.'},503);}
     }
     return env.ASSETS.fetch(request);

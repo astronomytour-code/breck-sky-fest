@@ -6,9 +6,10 @@ interface Props {
   time: string;
   venue: string;
   detailsHref: string;
+  mapUrl: string;
 }
 
-const { event, title, date, time, venue, detailsHref } = Astro.props;
+const { event, title, date, time, venue, detailsHref, mapUrl } = Astro.props;
 ---
 
 <form class="rsvp-form" action="/api/rsvp" method="post">
@@ -35,6 +36,7 @@ const { event, title, date, time, venue, detailsHref } = Astro.props;
   <p>Your free RSVP has been saved for {title} on {date}.</p>
   <p>{time} · {venue}. We’ll use your email for program details and important weather updates.</p>
   <p id="rsvp-reference"></p>
+  <p><a class="text-link" href={mapUrl}>Open the meeting point in Google Maps</a></p>
   <a class="text-link" href={detailsHref}>Back to event details</a>
 </div>
 

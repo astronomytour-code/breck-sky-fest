@@ -1,3 +1,5 @@
+import { mondayStargazing } from './monday-stargazing.js';
+
 export const festival = {
   name: 'Breckenridge Sky Festival',
   shortName: 'Breck Sky Fest',
@@ -42,7 +44,6 @@ export type Experience = {
 
 export const boecStargazingVenue = 'BOEC Wilderness Campus · 300 Snowy Ridge Road';
 export const friscoStargazingVenue = 'Frisco Historic Park · 120 E. Main St., Frisco';
-export const friscoWeather = 'About 57% cloud cover is forecast, so telescope views may be limited or unavailable. Expect around 29°F and bring extra warm layers.';
 export const saturdayWeather = 'Snow and heavy cloud cover prompted the Saturday schedule change.';
 export const mondayWeather = 'Conditions can change and telescope viewing depends on clear breaks in the clouds. Please check your RSVP email for weather updates before heading out.';
 const otherWorldsAdmission = '$10 adults · $15 ages 4–18 · free for children under 4 and eligible SNAP/Medicaid guests';
@@ -104,7 +105,7 @@ export const experiences: Experience[] = [
     opportunity: 'A Mountain Top Explorium program at Other Worlds, a collaborative exhibit with Breck Create. Astronomy focus inspired by Breck Sky Fest.',
   },
   {
-    slug: 'cosmic-creators-steam-saturday', title: 'STEAM Saturday at Other Worlds with Breck Sky Fest', subtitle: 'Creative, hands-on exploration', category: 'STEAM & making', filters: ['family', 'day', 'arts'], accent: 'orange', icon: 'spark', status: 'Confirmed · November 28',
+    slug: 'cosmic-creators-steam-saturday', title: 'STEAM Saturday at Other Worlds with Breck Sky Fest', subtitle: 'Creative, hands-on exploration', category: 'STEAM & making', filters: ['family', 'day', 'arts'], accent: 'orange', icon: 'spark', status: 'Past event · November 28', past: true,
     date: 'Saturday, November 28, 2026', time: '10:00 AM–1:00 PM MST · drop in anytime', venue: 'Other Worlds exhibition · Old Masonic Hall · 136 S. Main St., Breckenridge',
     ctaHref: 'https://breckcreate.org/events/other-worlds', ctaLabel: 'Other Worlds tickets',
     summary: 'Get creative with facilitated STEAM activities inspired by Other Worlds and themed for Breck Sky Fest. Drop in between 10 AM and 1 PM on November 28. Recommended for ages 5+; activities are included with exhibition admission.',
@@ -116,7 +117,7 @@ export const experiences: Experience[] = [
   },
   {
     slug: 'create-among-the-stars', title: 'Create Among the Stars at Ready Paint Fire!', subtitle: 'A family-friendly art afternoon', category: 'Arts & making', filters: ['arts', 'day', 'family'], accent: 'pink',
-    image: 'ready-paint-fire-canvas', alt: 'Ready Paint Fire canvas painting of snowy mountains and trees beneath a moon and colorful star-filled sky', icon: 'spark', status: 'Confirmed · booking open',
+    image: 'ready-paint-fire-canvas', alt: 'Ready Paint Fire canvas painting of snowy mountains and trees beneath a moon and colorful star-filled sky', icon: 'spark', status: 'Past event · November 29', past: true,
     date: 'Sunday, November 29, 2026', time: 'Noon–3:00 PM MST · arrive at noon; instruction starts at 12:15 PM', venue: 'Ready Paint Fire! · 112 S. Ridge St., Breckenridge',
     ctaHref: 'https://rpfbreck.com/astrotours/', ctaLabel: 'Book Canvas or Mosaic',
     summary: 'An afternoon of stars, color, and creativity for the whole family. Choose a guided constellation canvas painting or a personalized glow-in-the-dark glass mosaic. $40 per participant/project, including all supplies, equipment, instruction, and the house service charge. Breckenridge and Colorado taxes are added at checkout.',
@@ -128,13 +129,13 @@ export const experiences: Experience[] = [
   },
   {
     slug: 'community-stargazing', title: 'Main Festival Stargazing', subtitle: 'Saturday program postponed', category: 'After dark', filters: ['night', 'family'], accent: 'blue',
-    image: 'community-night', alt: 'Guests gathered around a telescope at an AstroTours evening program', icon: 'stars', status: 'Postponed to November 30 · Saturday RSVPs closed', canceled: true,
+    image: 'community-night', alt: 'Guests gathered around a telescope at an AstroTours evening program', icon: 'stars', status: 'Postponed to November 30 · Saturday RSVPs closed', canceled: true, past: true,
     date: 'Saturday, November 28, 2026', time: '6:00–7:30 PM MST', venue: 'Breckenridge Ski Resort · Quicksilver chair base area',
-    summary: 'Saturday’s free stargazing at Quicksilver has been postponed due to snow and heavy cloud cover. Join us on Monday, November 30 at Beaver Run Resort.',
-    description: [saturdayWeather, 'Saturday RSVPs are closed. Please submit a new free RSVP if you can join us at Beaver Run Resort on Monday, November 30.'],
+    summary: 'Saturday’s free stargazing at Quicksilver was postponed to Monday, November 30 due to snow and heavy cloud cover.',
+    description: [saturdayWeather, 'Saturday RSVPs are closed. Please submit a new free RSVP for the rescheduled Monday program.'],
     highlights: [],
     audience: 'Families, visitors, and curious locals', admission: 'Postponed · Saturday RSVP closed', duration: '90 minutes',
-    practical: 'The Monday backup is at Beaver Run Resort.',
+    practical: `For the rescheduled Monday program, meet at the ${mondayStargazing.venue}.`,
     opportunity: 'Contact the festival with questions about attending the Monday backup.',
   },
   {
@@ -196,7 +197,7 @@ export const experiences: Experience[] = [
     image: 'friends-telescope', alt: 'Guests beside a telescope at an AstroTours astronomy program', icon: 'stars', status: 'Past event · November 27', past: true,
     date: 'Friday, November 27, 2026', time: '5:30–7:30 PM MST · drop in anytime', venue: friscoStargazingVenue,
     summary: 'Friday’s stargazing date at Frisco Historic Park has passed. Join us for the free Breckenridge stargazing program on Monday, November 30.',
-    description: ['The Frisco Historic Park program was scheduled for Friday, November 27, from 5:30 to 7:30 PM. Registration is now closed. Our next free stargazing program is Monday, November 30 at Beaver Run Resort in Breckenridge.'],
+    description: ['The Frisco Historic Park program was scheduled for Friday, November 27, from 5:30 to 7:30 PM. Registration is now closed.'],
     highlights: ['Free telescope observing with astronomers when the sky allows', 'Short astronomy talks and constellation pointing', 'Flexible drop-in format: arrive and leave throughout the evening'],
     audience: 'Families, visitors, and curious locals', admission: 'Free · $0 · RSVP required', duration: 'Drop in anytime from 5:30–7:30 PM',
     practical: 'Friday registration is closed. Visit the Monday program page for the next stargazing opportunity.',
@@ -216,23 +217,23 @@ export const experiences: Experience[] = [
   },
   {
     slug: 'vip-stargazing-beaver-run', title: 'VIP Stargazing at Beaver Run', subtitle: 'Saturday program canceled', category: 'VIP experience', filters: ['night', 'family'], accent: 'orange',
-    image: 'evening-telescope', alt: 'An AstroTours telescope ready for an evening program', icon: 'stars', status: 'Canceled · Saturday, November 28', canceled: true,
+    image: 'evening-telescope', alt: 'An AstroTours telescope ready for an evening program', icon: 'stars', status: 'Canceled · Saturday, November 28', canceled: true, past: true,
     date: 'Saturday, November 28, 2026', time: '5:30–7:30 PM MST', venue: 'Beaver Run Resort',
     summary: 'Saturday’s VIP stargazing at Beaver Run is canceled due to snow and heavy cloud cover.',
     description: [saturdayWeather, 'If you booked the Saturday VIP program, please check your booking email or contact AstroTours about your reservation. You can also RSVP separately for the free Monday backup.'],
     highlights: [],
     audience: 'Families, visitors, and curious locals', admission: 'Canceled', duration: '2 hours',
-    practical: 'The festival’s free weather backup is Monday, November 30, at Beaver Run Resort.',
+    practical: `For Monday’s free stargazing, meet at the ${mondayStargazing.venue}.`,
     opportunity: 'Contact AstroTours with questions about your Saturday VIP booking.',
   },
   {
     slug: 'weather-backup-stargazing', title: 'Breck Sky Fest Main Stargazing · Monday', subtitle: 'Rescheduled free community telescope viewing', category: 'After dark', filters: ['night', 'family'], accent: 'yellow',
     image: 'evening-telescope', alt: 'An AstroTours telescope ready for an evening program', icon: 'stars', status: 'Going ahead · free RSVP open',
-    date: 'Monday, November 30, 2026', time: '5:30–7:15 PM MST', venue: 'Beaver Run Resort · Breckenridge',
+    date: mondayStargazing.date, time: mondayStargazing.time, venue: mondayStargazing.venue,
     ctaHref: '/rsvp/monday/', ctaLabel: 'Free Monday RSVP · $0',
-    summary: 'Join us for free stargazing at Beaver Run Resort on Monday, November 30, the rescheduled main festival stargazing night.',
-    description: ['Bring your questions for our astronomers and look through the telescopes when the sky allows. Please submit a new free RSVP for Monday, including if you registered for Saturday.', mondayWeather],
-    highlights: ['Telescope viewing with AstroTours astronomers, weather permitting', 'Free public stargazing at Beaver Run Resort', 'Monday, November 30 · 5:30–7:15 PM MST'],
+    summary: `Join us for free stargazing on Monday, November 30. Meet at the ${mondayStargazing.venue}.`,
+    description: ['Samuel will be your host. Bring your questions and look through the telescopes when the sky allows. Please submit a new free RSVP for Monday, including if you registered for Saturday.', mondayWeather],
+    highlights: ['Telescope viewing with AstroTours astronomers, weather permitting', 'Free public stargazing', 'Monday, November 30 · 5:30–7:15 PM MST'],
     audience: 'Families, visitors, and curious locals', admission: 'Free · $0 · RSVP required', duration: '1 hour 45 minutes',
     practical: 'Dress warmly for outdoor stargazing and check this page and your RSVP email for weather updates before heading out.',
     opportunity: 'Contact the festival with questions about weather changes or access.',
@@ -241,14 +242,14 @@ export const experiences: Experience[] = [
 ];
 
 export const faqs = [
-  {q:'When is Breck Sky Fest?', a:'The festival runs November 11–30, 2026. Saturday’s free outdoor stargazing has been postponed to Monday, November 30 at Beaver Run Resort. Saturday’s VIP session will not take place. Indoor programs remain on schedule.'},
-  {q:'Can I register yet?', a:'Free RSVPs are open for Monday, November 30 at Beaver Run Resort in Breckenridge. Saturday stargazing registration is closed. Please make a new RSVP for Monday if you previously registered for Saturday.'},
+  {q:'When is Breck Sky Fest?', a:'The festival runs November 11–30, 2026. The final program is free stargazing on Monday, November 30, from 5:30 to 7:15 PM MST.'},
+  {q:'Can I register yet?', a:'Free RSVPs are open for Monday, November 30. Please make a new RSVP for Monday if you previously registered for Saturday.'},
   {q:'Is it suitable for children?', a:'Yes. Families can choose from Storytime, STEAM Saturday, community stargazing, and more. Check each event for age guidance. Children should stay with their accompanying adult.'},
   {q:'Do I need a telescope or astronomy experience?', a:'AstroTours provides telescopes at its stargazing programs. Beginners are welcome. Check individual event pages for any equipment you should bring.'},
   {q:'What should we wear?', a:'Bring a warm coat, insulating layers, a hat, gloves, warm socks, and sturdy footwear for possible snow or ice. Standing at a telescope can feel much colder than walking. A thermos and hand warmers can be useful.'},
   {q:'What happens if it is cloudy or snowy?', a:'Clouds can limit or prevent telescope viewing. Saturday’s free Breckenridge stargazing is postponed due to snow and heavy cloud cover. RSVP for Monday’s rescheduled program to receive updates.'},
   {q:'Will the venues be accessible?', a:'Access varies by event. The Other Worlds exhibition at Old Masonic Hall is wheelchair accessible. Check individual event pages and contact the festival or event host with questions about paths, seating, or telescope access.'},
   {q:'Where should we park, and is there a shuttle?', a:'Check your event listing or booking confirmation for the venue and arrival details. For local transit, see Breck Free Ride on the visitor page.'},
-  {q:'Is the festival only for Breckenridge?', a:'Events take place in Breckenridge and Frisco. Frisco Historic Park hosts free stargazing on November 27, and FDRD leads a night hike from Miners Creek Trailhead that evening.'},
+  {q:'Is the festival only for Breckenridge?', a:'The festival program includes events in both Breckenridge and Frisco.'},
   {q:'Can our school, business, or group take part?', a:'Contact us about school programs, local partnerships, and sponsorship. The Get involved page explains how to reach the festival team.'},
 ];
