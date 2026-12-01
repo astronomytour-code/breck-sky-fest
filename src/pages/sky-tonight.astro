@@ -1,0 +1,454 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { locations } from '../lib/sky-tonight';
+---
+
+<Layout title="Tonight’s Sky | Breck Sky Fest" description="Find one thing to look for in tonight’s sky, with a local time, compass direction, and a tip for spotting it." noindex>
+  <section class="sky-planner dark-section" data-sky-planner>
+    <div class="wrap sky-wrap">
+      <div class="sky-intro">
+        <h1>Tonight’s <span>sky</span></h1>
+        <p>Find one thing worth stepping outside to see.</p>
+      </div>
+
+      <div class="sky-controls" hidden>
+        <div class="location-picker">
+          <label for="sky-location">Where are you looking from?</label>
+          <select id="sky-location">
+            {Object.entries(locations).map(([key, location]) => <option value={key}>{location.name}</option>)}
+            <option value="current" hidden>Your current location</option>
+          </select>
+        </div>
+        <button class="button button-outline location-button" type="button">Use my location</button>
+      </div>
+      <p class="location-status" role="status" hidden></p>
+
+      <noscript><p class="sky-message">Turn on JavaScript to calculate tonight’s sky on this device.</p></noscript>
+
+      <div class="sky-result" aria-live="polite" aria-atomic="true">
+        <div class="sky-card" hidden>
+          <div class="sky-details">
+            <p class="sky-date"></p>
+            <h2 class="sky-object"></h2>
+            <dl class="sky-facts">
+              <div><dt>When to go out</dt><dd class="sky-time"></dd></div>
+              <div><dt>Which way to face</dt><dd class="sky-direction"></dd></div>
+              <div><dt>How high to look</dt><dd class="sky-height"></dd></div>
+            </dl>
+            <div class="sky-tip">
+              <h3>How to spot it</h3>
+              <p></p>
+            </div>
+          </div>
+
+          <div class="sky-visual" aria-hidden="true">
+            <div class="sky-compass">
+              <div class="compass-dial">
+                <span class="compass-north">N</span>
+                <span class="compass-east">E</span>
+                <span class="compass-south">S</span>
+                <span class="compass-west">W</span>
+                <div class="compass-needle"></div>
+                <div class="compass-center"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="sky-message sky-empty" hidden></p>
+      </div>
+
+      <div class="sky-notes">
+        <p>Hold a fist at arm’s length to measure about 10° of sky. Find a clear view in the direction shown. Clouds and ridgelines can block it.</p>
+        <a href="https://github.com/cosinekitty/astronomy">Calculations by Astronomy Engine</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { compassDirection, getTonight, locations, type SkyLocation } from '../lib/sky-tonight';
+
+  const planner = document.querySelector<HTMLElement>('[data-sky-planner]')!;
+  const controls = planner.querySelector<HTMLElement>('.sky-controls')!;
+  const select = planner.querySelector<HTMLSelectElement>('#sky-location')!;
+  const currentOption = select.querySelector<HTMLOptionElement>('[value="current"]')!;
+  const button = planner.querySelector<HTMLButtonElement>('.location-button')!;
+  const status = planner.querySelector<HTMLElement>('.location-status')!;
+  const card = planner.querySelector<HTMLElement>('.sky-card')!;
+  const empty = planner.querySelector<HTMLElement>('.sky-empty')!;
+  const compass = planner.querySelector<HTMLElement>('.sky-compass')!;
+  let currentLocation: SkyLocation;
+  let locationRequest = 0;
+
+  function setText(selector: string, value: string) {
+    planner.querySelector(selector)!.textContent = value;
+  }
+
+  function showSky(location: SkyLocation) {
+    try {
+      const { night, pick } = getTonight(location);
+      if (!pick) {
+        card.hidden = true;
+        empty.textContent = `There’s no easy Moon or planet target left for this night in ${location.name === 'Your current location' ? 'your area' : location.name}.`;
+        empty.hidden = false;
+        return;
+      }
+
+      const { timeZone } = location;
+      const date = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' });
+      const time = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+      const afterMidnight = date.format(night) !== date.format(pick.start);
+      const dayLabel = afterMidnight ? new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(pick.start) + ' at ' : '';
+      const fists = Math.round(pick.altitude / 5) / 2;
+      const fistCount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(fists).replace('.5', '½');
+      const direction = compassDirection(pick.azimuth);
+      setText('.sky-date', date.format(night) + ' · ' + location.name);
+      setText('.sky-object', pick.name);
+      setText('.sky-time', dayLabel + time.format(pick.start));
+      setText('.sky-direction', `${direction} · ${Math.round(pick.azimuth) % 360}°`);
+      setText('.sky-height', `About ${fistCount} ${fists === 1 ? 'fist' : 'fists'} up · ${Math.round(pick.altitude)}°`);
+      setText('.sky-tip p', pick.tip);
+      compass.style.setProperty('--bearing', `${pick.azimuth}deg`);
+      empty.hidden = true;
+      card.hidden = false;
+    } catch {
+      card.hidden = true;
+      empty.textContent = 'Tonight’s sky couldn’t be calculated. Try reloading this page.';
+      empty.hidden = false;
+    }
+  }
+
+  function setLocationStatus(message: string) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function resetLocationButton() {
+    button.disabled = false;
+    button.textContent = 'Use my location';
+  }
+
+  select.addEventListener('change', () => {
+    locationRequest++;
+    resetLocationButton();
+    setLocationStatus('');
+    showSky(select.value === 'current' ? currentLocation : locations[select.value as keyof typeof locations]);
+  });
+
+  button.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      setLocationStatus('Location is unavailable in this browser. You can still choose a town.');
+      return;
+    }
+    const request = ++locationRequest;
+    button.disabled = true;
+    button.textContent = 'Finding location…';
+    setLocationStatus('');
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (request !== locationRequest) return;
+      currentLocation = {
+        name: 'Your current location',
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        elevation: coords.altitude ?? 0,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      };
+      currentOption.hidden = false;
+      select.value = 'current';
+      resetLocationButton();
+      setLocationStatus('Using this device’s local time zone.');
+      showSky(currentLocation);
+    }, () => {
+      if (request !== locationRequest) return;
+      resetLocationButton();
+      setLocationStatus('Couldn’t get your location. You can still choose a town.');
+    }, { timeout: 10_000, maximumAge: 300_000 });
+  });
+
+  controls.hidden = false;
+  select.value = 'breckenridge';
+  showSky(locations.breckenridge);
+</script>
+
+<style>
+  .sky-planner {
+    min-height: 650px;
+    padding: clamp(2.75rem, 6vw, 5.5rem) 0;
+    background: radial-gradient(ellipse at 78% 18%, #263c4a, transparent 55%), var(--night);
+  }
+
+  .sky-wrap {
+    max-width: 1050px;
+  }
+
+  .sky-intro h1 {
+    margin-bottom: 0.12em;
+    font-size: clamp(3.45rem, 10vw, 7rem);
+  }
+
+  .sky-intro h1 span {
+    color: var(--yellow);
+  }
+
+  .sky-intro p {
+    color: #cdd8d8;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+  }
+
+  .sky-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0 1.5rem;
+  }
+
+  .location-picker {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .location-picker label {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .location-picker select {
+    min-height: 48px;
+    min-width: 13.5rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid #7a929b;
+    border-radius: 4px;
+    background: var(--night-soft);
+    color: var(--paper);
+    color-scheme: dark;
+  }
+
+  .location-button {
+    min-height: 48px;
+    padding: 0.6rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .location-button:disabled {
+    opacity: 0.74;
+    cursor: wait;
+  }
+
+  .location-status {
+    margin: -0.65rem 0 1.1rem;
+    color: #cdd8d8;
+    font-size: 0.875rem;
+  }
+
+  .sky-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(210px, 1fr);
+    border: 1px solid #5b737a;
+    border-top: 3px solid var(--yellow);
+    border-radius: 6px;
+    background: #1e2e3c;
+  }
+
+  .sky-details {
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+  }
+
+  .sky-date {
+    margin-bottom: 0.5rem;
+    color: var(--blue);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .sky-object {
+    margin: 0 0 1.25rem;
+    font-size: clamp(3.1rem, 6.5vw, 5.4rem);
+  }
+
+  .sky-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 0;
+  }
+
+  .sky-facts div {
+    padding-top: 0.7rem;
+    border-top: 1px solid #5b737a;
+  }
+
+  .sky-facts dt {
+    color: #cdd8d8;
+    font-size: 0.875rem;
+  }
+
+  .sky-facts dd {
+    margin: 0.25rem 0 0;
+    color: var(--yellow);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sky-tip {
+    margin-top: 1.5rem;
+  }
+
+  .sky-tip h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.6rem;
+  }
+
+  .sky-tip p {
+    margin: 0;
+    color: #dfe6e5;
+  }
+
+  .sky-visual {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    border-left: 1px solid #5b737a;
+    border-radius: 0 5px 5px 0;
+    background: #152531;
+  }
+
+  .sky-compass {
+    width: min(100%, 15.5rem);
+    aspect-ratio: 1;
+    padding: 0.65rem;
+    border: 1px dashed #78959f;
+    border-radius: 50%;
+  }
+
+  .compass-dial {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #5b737a;
+    border-radius: 50%;
+    color: var(--blue);
+    font-size: 0.875rem;
+    line-height: 1;
+    font-weight: 700;
+  }
+
+  .compass-dial span {
+    position: absolute;
+  }
+
+  .compass-north, .compass-south {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .compass-east, .compass-west {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .compass-north { top: 0.65rem; }
+  .compass-south { bottom: 0.65rem; }
+  .compass-east { right: 0.65rem; }
+  .compass-west { left: 0.65rem; }
+
+  .compass-needle {
+    position: absolute;
+    inset: 19%;
+    transform: rotate(var(--bearing, 0deg));
+  }
+
+  .compass-needle::before, .compass-needle::after {
+    position: absolute;
+    left: 40%;
+    width: 20%;
+    height: 50%;
+    content: '';
+  }
+
+  .compass-needle::before {
+    top: 0;
+    background: var(--yellow);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .compass-needle::after {
+    top: 50%;
+    background: #7a929b;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .compass-center {
+    position: absolute;
+    inset: 47%;
+    border: 1px solid var(--yellow);
+    border-radius: 50%;
+    background: var(--night);
+  }
+
+  .sky-message {
+    max-width: none;
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.35rem;
+    border: 1px solid #5b737a;
+    border-radius: 4px;
+    background: #1e2e3c;
+  }
+
+  .sky-notes {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    margin-top: 1.15rem;
+    color: #c2d0d1;
+    font-size: 0.875rem;
+  }
+
+  .sky-notes p {
+    margin: 0;
+  }
+
+  .sky-notes a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 680px) {
+    .sky-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sky-visual {
+      padding: 1.25rem;
+      border-top: 1px solid #5b737a;
+      border-left: 0;
+      border-radius: 0 0 5px 5px;
+    }
+
+    .sky-compass {
+      max-width: 11rem;
+    }
+  }
+
+  @media (max-width: 430px) {
+    .sky-facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+    }
+
+    .sky-facts div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .sky-facts dd {
+      margin: 0;
+      text-align: right;
+    }
+  }
+</style>
