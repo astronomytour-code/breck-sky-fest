@@ -1,18 +1,54 @@
 ---
-import {experiences} from '../data/festival';
-const slugs=['boec-school-program','accessible-astronomy-boec','astrotours-stargazing-beaver-run','wellness-under-the-sky','chelsea-kaiah-open-studio','sky-school','full-moon-hike-with-pride','reach-for-the-stars-storytime','bob-ross-style-painting-galaxies','frisco-historic-park-stargazing','night-sky-hike-fdrd','cosmic-creators-steam-saturday','vip-stargazing-beaver-run','community-stargazing','create-among-the-stars','weather-backup-stargazing'];
-const dates=['11/11','11/11','11/18','11/21','11/22','11/23','11/24','11/25','11/25','11/27','11/27','11/28','11/28','11/28','11/29','11/30'];
-const entries=slugs.map((slug,i)=>({slug,date:dates[i],event:experiences.find(event=>event.slug===slug)!}));
-const groups=[
-  {past:false,entries:entries.filter(({event})=>!event.past)},
-  {past:true,entries:entries.filter(({event})=>event.past)},
-];
----
-<section class="section paper-section" id="schedule"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">A Summit County Dark Sky Celebration</span><h2>Festival schedule.</h2></div><p class="section-aside">All times are local Colorado time (MST). Open the archive below for earlier events.</p></div>{groups.filter(group=>group.entries.length).map(group=>{const rows=<div class="festival-schedule">{group.entries.map(({slug,date,event})=><article class="schedule-row"><div class="schedule-date"><strong>{date}</strong><span>{event.date?.split(',')[0]}</span></div><div><h3><a href={`/program/${slug}/`}>{event.title}</a></h3><p><strong>{event.canceled ? 'Original time:' : 'Time:'}</strong> {event.time}<br/><strong>{event.canceled ? 'Original location:' : 'Location:'}</strong> {event.venue}</p>{slug==='sky-school'&&<p><strong>8:00 AM–4:00 PM MST.</strong> Astronomy and hands-on science at Breckenridge Elementary and Upper Blue Elementary on November 23. For participating students only; not a public drop-in program.</p>}{slug==='boec-school-program'&&<p>BOEC homeschool students only. This 1 PM school session is not open to the public.</p>}{slug==='accessible-astronomy-boec'&&<p>Public evening stargazing with priority for guests with accessibility needs.</p>}{slug==='wellness-under-the-sky'&&<p>Two 60-minute sessions hosted by Spirit Alchemy Studio. No experience necessary; yoga mats and props provided. $40 per person. Book your chosen session directly with the studio.</p>}{slug==='astrotours-stargazing-beaver-run'&&<p>A regular guided AstroTours stargazing tour during the festival month. From $57 per person · book through AstroTours.</p>}{slug==='create-among-the-stars'&&<p>Choose canvas painting upstairs (24 painters maximum) or a glow-in-the-dark constellation mosaic downstairs (22 crafters maximum). $40 per participant/project, including supplies, equipment, instruction, and the house service charge. Breckenridge and Colorado taxes added at checkout. Arrive at noon for 12:15 PM instruction. Families choosing different options will split up. Book and pay online directly through Ready Paint Fire.</p>}{['reach-for-the-stars-storytime','cosmic-creators-steam-saturday','full-moon-hike-with-pride','night-sky-hike-fdrd','chelsea-kaiah-open-studio','bob-ross-style-painting-galaxies'].includes(slug)&&<p>{event.summary}</p>}{(event.canceled || ['frisco-historic-park-stargazing','weather-backup-stargazing'].includes(slug))&&<p>{event.summary}</p>}</div><div class="schedule-actions"><a class="text-link" href={`/program/${slug}/`}>Event details</a>{event.canceled ? <span class="status-label">{slug==='community-stargazing' ? 'Postponed' : 'Canceled'}</span> : event.past ? <span class="status-label">Past event</span> : event.ctaHref && <a class="button button-dark" href={event.ctaHref}>{event.ctaLabel}</a>}</div></article>)}</div>;return group.past ? <details class="past-programs" id="past-events"><summary>2026 past events archive</summary>{rows}</details> : rows;})}</div></section>
+import { experiences } from '../data/festival';
 
-<style>
-  .past-programs{margin-top:38px;border-top:1px solid var(--line);padding-top:24px}
-  .past-programs summary{cursor:pointer;font-weight:700;font-size:1rem;color:var(--muted);padding-block:10px}
-  .past-programs[open] summary{margin-bottom:20px}
-  .past-programs summary:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
-</style>
+const dates = [
+  ['11/11', 'boec-school-program'],
+  ['11/11', 'accessible-astronomy-boec'],
+  ['11/18', 'astrotours-stargazing-beaver-run'],
+  ['11/21', 'wellness-under-the-sky'],
+  ['11/22', 'chelsea-kaiah-open-studio'],
+  ['11/23', 'sky-school'],
+  ['11/24', 'full-moon-hike-with-pride'],
+  ['11/25', 'reach-for-the-stars-storytime'],
+  ['11/25', 'bob-ross-style-painting-galaxies'],
+  ['11/27', 'frisco-historic-park-stargazing'],
+  ['11/27', 'night-sky-hike-fdrd'],
+  ['11/28', 'cosmic-creators-steam-saturday'],
+  ['11/28', 'vip-stargazing-beaver-run'],
+  ['11/28', 'community-stargazing'],
+  ['11/29', 'create-among-the-stars'],
+  ['11/30', 'weather-backup-stargazing'],
+];
+const entries = dates.map(([date, slug]) => ({
+  date,
+  event: experiences.find(event => event.slug === slug)!,
+}));
+---
+
+<section class="section paper-section" id="schedule">
+  <div class="wrap">
+    <div class="section-heading">
+      <h2>2026 festival schedule.</h2>
+      <p class="section-aside">November 11–30 · All times local to Colorado (MST).</p>
+    </div>
+    <div class="festival-schedule" id="past-events">
+      {entries.map(({ date, event }) => (
+        <article class="schedule-row">
+          <div class="schedule-date"><strong>{date}</strong><span>{event.date?.split(',')[0]}</span></div>
+          <div>
+            <h3><a href={`/program/${event.slug}/`}>{event.title}</a></h3>
+            <p>
+              <strong>{event.canceled ? 'Original time:' : 'Time:'}</strong> {event.time}<br/>
+              <strong>{event.canceled ? 'Original location:' : 'Location:'}</strong> {event.venue}
+            </p>
+            <p>{event.summary}</p>
+          </div>
+          <div class="schedule-actions">
+            <a class="text-link" href={`/program/${event.slug}/`}>Event details</a>
+            <span class="status-label">{event.canceled ? (event.slug === 'community-stargazing' ? 'Postponed' : 'Canceled') : 'Past event'}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

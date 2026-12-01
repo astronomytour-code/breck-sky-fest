@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageIntro from './PageIntro.astro';
+import { experiences } from '../data/festival';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const event = experiences.find(experience => experience.slug === slug)!;
+---
+
+<Layout title={`${event.title} · Registration Closed | Breck Sky Fest`} description={event.summary} noindex>
+  <PageIntro eyebrow={event.title} title="Festival registration is closed." description={event.summary} icon="stars"/>
+  <section class="section paper-section">
+    <div class="wrap">
+      <p>Breck Sky Fest 2026 has ended. Thanks for looking up with us!</p>
+      <div class="actions">
+        <a class="button button-dark" href="https://www.astrotours.org/">Find year-round stargazing</a>
+        <a class="text-link" href={`/program/${slug}/`}>View festival event details</a>
+      </div>
+    </div>
+  </section>
+</Layout>

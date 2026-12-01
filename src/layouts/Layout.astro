@@ -4,7 +4,7 @@ import '@fontsource/barlow-condensed/800.css';
 import '@fontsource-variable/dm-sans';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
-import WeatherNotice from '../components/WeatherNotice.astro';
+import FestivalThankYou from '../components/FestivalThankYou.astro';
 import {festival} from '../data/festival';
 interface Props { title?: string; description?: string; image?: string; noindex?: boolean; }
 const {title='Breckenridge Sky Festival | Astronomy & Dark-Sky Festival', description=festival.description, image='/images/mountain-stars.webp', noindex=false} = Astro.props;
@@ -36,7 +36,7 @@ const current=(url:string)=>path===url||(url==='/program/'&&path.startsWith('/pr
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <div class="announcement"><div class="wrap"><span>Breckenridge, Colorado <span class="announcement-dot">✦</span> November 2026</span><a href="/program/#schedule">View the festival schedule <span aria-hidden="true">↗</span></a></div></div>
+    <div class="announcement"><div class="wrap"><span>Breckenridge &amp; Frisco <span class="announcement-dot">✦</span> November 2026</span><a href="/program/#schedule">View the 2026 program <span aria-hidden="true">↗</span></a></div></div>
     <header class="site-header">
       <div class="wrap nav-wrap">
         <a class="brand" href="/" aria-label="Breck Sky Fest home"><Icon name="stars" size={34}/><span>BRECK<span>SKY FEST</span></span></a>
@@ -46,7 +46,6 @@ const current=(url:string)=>path===url||(url==='/program/'&&path.startsWith('/pr
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <WeatherNotice path={path}/>
       <slot/>
     </main>
     <footer class="site-footer"><div class="wrap">
@@ -55,8 +54,9 @@ const current=(url:string)=>path===url||(url==='/program/'&&path.startsWith('/pr
         <div><h2>Be part of it</h2><a href="/get-involved/">Get involved</a><a href="/sponsors/">Sponsors</a><a href="/get-involved/#schools">Schools & youth groups</a><a href="/get-involved/#groups">Groups & private events</a></div>
         <div><h2>Let’s talk</h2><a href="/about/">About the festival</a><a href="/contact/">Contact</a><a href={`mailto:${festival.email}`} class="footer-email">{festival.email}</a><p class="small">We prefer email as it keeps us organised.</p></div>
       </div>
-      <div class="footer-bottom"><span>© 2026 Breckenridge Sky Festival · Organized by AstroTours.org</span><span>Check the festival schedule for changes. · <a href="https://www.astrotours.org/" target="_blank" rel="noopener noreferrer">Photo credits: AstroTours.org</a> · <a href="https://www.astrotours.org/post/breck-sky-fest-is-coming-to-breckenridge-this-november" target="_blank" rel="noopener noreferrer">AstroTours festival announcement</a></span></div>
+      <div class="footer-bottom"><span>© 2026 Breckenridge Sky Festival · Organized by AstroTours.org</span><span><a href="https://www.astrotours.org/">Year-round stargazing with AstroTours</a> · <a href="https://www.astrotours.org/">Photo credits: AstroTours.org</a> · <a href="https://www.astrotours.org/post/breck-sky-fest-is-coming-to-breckenridge-this-november" target="_blank" rel="noopener noreferrer">AstroTours festival announcement</a></span></div>
     </div></footer>
+    {!noindex && <FestivalThankYou/>}
     <script>
       const menu=document.querySelector<HTMLDetailsElement>('.mobile-menu');
       document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}});
