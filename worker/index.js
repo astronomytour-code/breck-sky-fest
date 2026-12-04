@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { adminKeyDigest } from './admin-auth.js';
+import { partnerSurveyStorage, submitPartnerSurvey } from './partner-survey.js';
 import { mondayStargazing } from '../src/data/monday-stargazing.js';
 const events={
   frisco:{id:'frisco-2026-11-27',label:'Frisco · 11/27',details:'Frisco Historic Park · Friday, November 27, 2026 · 5:30–7:30 PM MST.',slug:'frisco-historic-park-stargazing',closedMessage:'Frisco registration is closed.'},
@@ -18,15 +19,27 @@ const retiredProgramRoutes = new Map([
 ]);
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+const getPartnerSurveyStore = env => env.RSVP_STORE.get(env.RSVP_STORE.idFromName('partner-survey-2026'));
 export class FestivalRsvps extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.sql=ctx.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS rsvps (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, people INTEGER NOT NULL, created_at TEXT NOT NULL)');if(!this.sql.exec('PRAGMA table_info(rsvps)').toArray().some(c=>c.name==='accessibility'))this.sql.exec("ALTER TABLE rsvps ADD COLUMN accessibility TEXT NOT NULL DEFAULT ''");if(!this.sql.exec('PRAGMA table_info(rsvps)').toArray().some(c=>c.name==='phone'))this.sql.exec("ALTER TABLE rsvps ADD COLUMN phone TEXT NOT NULL DEFAULT ''");this.sql.exec('CREATE TABLE IF NOT EXISTS limits (ip_hash TEXT PRIMARY KEY, window INTEGER NOT NULL, count INTEGER NOT NULL)');}
+  allowSubmission(ipHash) {
+    const window = Math.floor(Date.now() / 3600000);
+    const prior = this.sql.exec('SELECT window,count FROM limits WHERE ip_hash=?', ipHash).toArray()[0];
+    if (prior?.window === window && prior.count >= 20) return false;
+    const count = prior?.window === window ? prior.count + 1 : 1;
+    this.sql.exec('DELETE FROM limits WHERE window < ?', window - 1);
+    this.sql.exec('INSERT INTO limits(ip_hash,window,count) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET window=excluded.window,count=excluded.count', ipHash, window, count);
+    return true;
+  }
+
   async fetch(request){
+    if (new URL(request.url).pathname === '/partner-survey') {
+      return partnerSurveyStorage(request, this.sql, ipHash => this.allowSubmission(ipHash), json);
+    }
     if(request.method==='GET')return json({rows:this.sql.exec('SELECT id,name,email,people,created_at,accessibility,phone FROM rsvps ORDER BY created_at DESC').toArray()});
-    const {name,email,people,ipHash,accessibility='',phone=''}=await request.json();const now=Date.now();const window=Math.floor(now/3600000);const prior=this.sql.exec('SELECT window,count FROM limits WHERE ip_hash=?',ipHash).toArray()[0];
-    if(prior?.window===window&&prior.count>=20)return json({error:'Too many submissions. Please try again later.'},429);
-    const count=prior?.window===window?prior.count+1:1;
-    this.sql.exec('DELETE FROM limits WHERE window < ?',window-1);
-    this.sql.exec('INSERT INTO limits(ip_hash,window,count) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET window=excluded.window,count=excluded.count',ipHash,window,count);
+    const {name,email,people,ipHash,accessibility='',phone=''}=await request.json();
+    const now=Date.now();
+    if (!this.allowSubmission(ipHash)) return json({error:'Too many submissions. Please try again later.'},429);
     // A retry of the same RSVP within five minutes returns its saved reference.
     const duplicate=this.sql.exec('SELECT id FROM rsvps WHERE email=? AND name=? AND people=? AND accessibility=? AND phone=? AND created_at>? ORDER BY created_at DESC LIMIT 1',email,name,people,accessibility,phone,new Date(now-300000).toISOString()).toArray()[0];
     if(duplicate)return json({id:duplicate.id});
@@ -43,11 +56,17 @@ export default {
       redirect.search = url.search;
       return Response.redirect(redirect.toString(), 301);
     }
-    if(url.pathname==='/api/admin/rsvps'){
+    if (url.pathname === '/api/partner-survey') {
+      return submitPartnerSurvey(request, getPartnerSurveyStore(env), digest, json);
+    }
+    if (url.pathname === '/api/admin/partner-survey' || url.pathname === '/api/admin/rsvps') {
       if(request.method!=='GET')return json({error:'Method not allowed.'},405);
       const key=request.headers.get('Authorization')?.replace(/^Bearer /,'')||'';
       const expected=env.RSVP_ADMIN_KEY?await digest(env.RSVP_ADMIN_KEY):adminKeyDigest;
       if(!key||key.length>256||await digest(key)!==expected)return json({error:'The access key is incorrect.'},401);
+      if (url.pathname === '/api/admin/partner-survey') {
+        return getPartnerSurveyStore(env).fetch('https://rsvp.internal/partner-survey');
+      }
       const rows=[];for(const {label:event,id} of Object.values(events)){const response=await env.RSVP_STORE.get(env.RSVP_STORE.idFromName(id)).fetch('https://rsvp.internal/');const data=await response.json();rows.push(...data.rows.map(row=>({...row,event})));}return json({rows:rows.sort((a,b)=>b.created_at.localeCompare(a.created_at))});
     }
     if(url.pathname==='/api/rsvp'){
