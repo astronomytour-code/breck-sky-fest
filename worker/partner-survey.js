@@ -1,14 +1,16 @@
 const fields = [
-  { key: 'partner', label: 'Name or organization', max: 160, required: true },
+  { key: 'partner', label: 'Name or organization', max: 160 },
+  // Keep legacy fields readable in CSV and accept forms opened before the update.
   { key: 'email', label: 'Follow-up email', max: 254 },
-  { key: 'activity', label: 'Activity or contribution', max: 2000, required: true },
-  { key: 'attendance', label: 'Attendance', max: 1000 },
+  { key: 'activity', label: 'Activity or contribution', max: 2000 },
+  { key: 'attendance', label: 'Attendance', max: 2000 },
   { key: 'success', label: 'Success rating (1–5)', options: ['1', '2', '3', '4', '5', 'na'] },
   { key: 'feedback', label: 'Feedback and community outcomes', max: 2000 },
   { key: 'interest', label: 'Interest in 2027', options: ['Yes', 'Maybe', 'No'] },
   { key: 'nextYear', label: 'Plans for 2027', max: 1000 },
   { key: 'documentation', label: 'Documentation and permissions', max: 2000 },
   { key: 'impact', label: 'Visitor activity and partner contributions', max: 2000 },
+  { key: 'planChanges', label: 'Changes to plans', max: 2000 },
 ];
 
 const maxBodyBytes = 128 * 1024;
@@ -46,10 +48,10 @@ export async function submitPartnerSurvey(request, store, digest, json) {
     const answers = {};
     if (form.get('website')) return json({ error: 'Please leave the website field blank.' }, 400);
 
-    for (const { key, label, max, required, options } of fields) {
+    for (const { key, label, max, options } of fields) {
       const answer = (form.get(key) || '').trim();
-      if ((required && !answer) || (options && !options.includes(answer))) {
-        return json({ error: 'Please complete this field: ' + label + '.' }, 400);
+      if (answer && options && !options.includes(answer)) {
+        return json({ error: 'Please choose a valid option for ' + label + '.' }, 400);
       }
       if (max && answer.length > max) {
         return json({ error: label + ' must be ' + max + ' characters or fewer.' }, 400);

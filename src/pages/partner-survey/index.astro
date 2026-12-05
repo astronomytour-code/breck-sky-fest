@@ -4,25 +4,26 @@ import PageIntro from '../../components/PageIntro.astro';
 ---
 
 <Layout title="2026 Partner Survey | Breck Sky Fest" description="Share feedback on the first Breck Sky Fest and tell us if you’d like to take part in 2027." noindex>
-  <PageIntro eyebrow="Breck Sky Fest 2026" title="Partner survey" description="Thanks for helping make the first Breck Sky Fest happen. Your feedback helps us report back to the Town of Breckenridge and plan for 2027. A few words per answer is plenty." icon="stars" />
+  <PageIntro eyebrow="Breck Sky Fest 2026" title="Partner survey" description="Thanks for helping make the first Breck Sky Fest happen. Your feedback helps us report back to the Town of Breckenridge and plan for 2027. All questions are optional. Please answer as many as you can." icon="stars" />
   <section class="section paper-section">
     <div class="wrap">
       <form class="rsvp-form survey-form" id="partner-survey" method="post" action="/api/partner-survey" aria-label="2026 partner survey">
         <label for="partner">Your name or organization</label>
-        <input id="partner" name="partner" maxlength="160" required />
-        <label for="email">Email for follow-up (optional)</label>
-        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" />
+        <input id="partner" name="partner" maxlength="160" />
 
-        <label for="activity">What did you host or help with?</label>
-        <p class="field-hint" id="activity-hint">If plans changed, tell us what ended up happening.</p>
-        <textarea id="activity" name="activity" rows="3" maxlength="2000" aria-describedby="activity-hint" required></textarea>
+        <label for="attendance">How many people attended each event?</label>
+        <div class="field-hint" id="attendance-hint">
+          <p>A headcount or estimate is great. Label estimates and list any RSVPs or tickets separately.</p>
+          <p>If you tracked them, share local and out-of-town attendance, event-related bookings or room nights, or costs and staff time your team covered.</p>
+        </div>
+        <textarea id="attendance" name="attendance" rows="4" maxlength="2000" aria-describedby="attendance-hint"></textarea>
 
-        <label for="attendance">How many people took part in each activity?</label>
-        <p class="field-hint" id="attendance-hint">A headcount or estimate is great. Label estimates and list RSVPs or tickets separately. You can skip this if you didn’t host.</p>
-        <textarea id="attendance" name="attendance" rows="2" maxlength="1000" aria-describedby="attendance-hint"></textarea>
+        <label for="plan-changes">Did any of your plans change?</label>
+        <p class="field-hint" id="plan-changes-hint">If so, tell us what changed and what ended up happening.</p>
+        <textarea id="plan-changes" name="planChanges" rows="2" maxlength="2000" aria-describedby="plan-changes-hint"></textarea>
 
         <label for="success">How successful did your part of the festival feel?</label>
-        <select id="success" name="success" required>
+        <select id="success" name="success">
           <option value="">Choose one</option>
           <option value="5">5 — Very successful</option>
           <option value="4">4 — Successful</option>
@@ -31,30 +32,24 @@ import PageIntro from '../../components/PageIntro.astro';
           <option value="1">1 — Unsuccessful</option>
           <option value="na">Not applicable</option>
         </select>
-        <label for="feedback">What worked well, and what would you change? (optional)</label>
+        <label for="feedback">What worked well, and what would you change?</label>
         <p class="field-hint" id="feedback-hint">We’d love an example of what people got out of it or what made it easier or harder to take part.</p>
         <textarea id="feedback" name="feedback" rows="3" maxlength="2000" aria-describedby="feedback-hint"></textarea>
 
         <fieldset>
           <legend>Would you be interested in participating again in 2027</legend>
           <div class="survey-options">
-            <label><input type="radio" name="interest" value="Yes" required /> Yes</label>
+            <label><input type="radio" name="interest" value="Yes" /> Yes</label>
             <label><input type="radio" name="interest" value="Maybe" /> Maybe</label>
             <label><input type="radio" name="interest" value="No" /> No</label>
           </div>
         </fieldset>
-        <label for="next-year">What would you like to do in 2027? (optional)</label>
+        <label for="next-year">What would you like to do in 2027?</label>
         <textarea id="next-year" name="nextYear" rows="2" maxlength="1000"></textarea>
 
-        <details>
-          <summary>Optional details for the Town report</summary>
-          <label for="documentation">Photos, flyers, posts or press links</label>
-          <p class="field-hint" id="documentation-hint">Paste links and include any credit or permission notes. Please share school photos cleared for use in the Town report.</p>
-          <textarea id="documentation" name="documentation" rows="3" maxlength="2000" aria-describedby="documentation-hint"></textarea>
-          <label for="impact">Visitor numbers and partner contributions</label>
-          <p class="field-hint" id="impact-hint">If you tracked them, share local and out-of-town attendance, event-related bookings or room nights, or costs and staff time your team covered. For estimates, tell us how you calculated them.</p>
-          <textarea id="impact" name="impact" rows="3" maxlength="2000" aria-describedby="impact-hint"></textarea>
-        </details>
+        <label for="documentation">Photos, flyers, posts or press links</label>
+        <p class="field-hint" id="documentation-hint">Paste links and include any credit or permission notes. Please share school photos cleared for use in the Town report. You can also email materials to <a href="mailto:Luke@Astrotours.org">Luke@Astrotours.org</a>.</p>
+        <textarea id="documentation" name="documentation" rows="3" maxlength="2000" aria-describedby="documentation-hint"></textarea>
 
         <div class="honeypot" aria-hidden="true">
           <label for="website">Leave this field blank</label>
@@ -79,13 +74,13 @@ import PageIntro from '../../components/PageIntro.astro';
   }
   .survey-form textarea { border-color: var(--ink); }
   .field-hint { margin: 0 0 .5rem; }
+  .field-hint p:not(:last-child) { margin-bottom: .5rem; }
+  .field-hint a { text-decoration: underline; }
   fieldset { margin: 1.5rem 0 0; padding: 0; border: 0; }
-  legend, summary { font-weight: 750; }
+  legend { font-weight: 750; }
   .survey-options { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
   .survey-options label { display: flex; align-items: center; gap: .5rem; margin: 0; min-height: 44px; }
   .survey-options input { width: 1.15rem; min-height: auto; margin: 0; accent-color: var(--night); }
-  details { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 4px; }
-  summary { cursor: pointer; }
 </style>
 
 <script>
