@@ -4,12 +4,12 @@ import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Sponsors from '../components/Sponsors.astro';
 import Updates from '../components/Updates.astro';
-import {experiences,faqs} from '../data/festival';
+import {experiences,faqs,festival} from '../data/festival';
 ---
 <Layout title="Breck Sky Fest 2026 · Thanks for Looking Up with Us!">
   <section class="home-hero">
     <div class="wrap hero-grid">
-      <div class="hero-copy"><span class="eyebrow"><span class="tiny-star">✦</span> November 11–30, 2026 · Breckenridge &amp; Frisco</span><h1>BRECKENRIDGE<br/><span>SKY FESTIVAL</span><span class="hero-period">.</span></h1><p class="hero-tagline">Thanks for looking up with us!</p><p class="hero-description">Breck Sky Fest 2026 has wrapped up. Thank you to everyone who came out and to the local partners who helped bring astronomy, art, and science to Summit County.</p><div class="actions"><a href="#schedule" class="button">See the 2026 program <Icon name="arrow" size={20}/></a><a href="https://www.astrotours.org/" class="quiet-link">Find year-round stargazing</a></div></div>
+      <div class="hero-copy"><span class="eyebrow"><span class="tiny-star">✦</span> November 11–30, 2026 · Breckenridge &amp; Frisco</span><h1>BRECKENRIDGE<br/><span>SKY FESTIVAL</span><span class="hero-period">.</span></h1><p class="hero-tagline">Thanks for looking up with us!</p><p class="hero-description">Breck Sky Fest 2026 has wrapped up. Thank you to everyone who came out and to the local partners who helped bring astronomy, art, and science to Summit County.</p><div class="actions"><a href="#schedule" class="button">See the 2026 program <Icon name="arrow" size={20}/></a><a href={festival.breckenridgeTourUrl} class="quiet-link">Find Breckenridge stargazing tours</a></div></div>
       <figure class="hero-figure"><div class="hero-photo"><img src="/images/mountain-stars.webp" alt="A telescope silhouetted against the stars and mountains at an AstroTours observing session" width="1280" height="853" fetchpriority="high"/><span class="photo-coordinate">A little closer to the universe.</span><div class="hero-photo-bottom"><span>Sunlight<br/>to starlight.</span><Icon name="stars" size={46}/></div></div><div class="festival-seal"><span>Blasting off</span><strong>2026</strong><span>Breckenridge, CO</span></div></figure>
     </div>
   </section>

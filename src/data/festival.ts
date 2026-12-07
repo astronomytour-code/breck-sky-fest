@@ -7,6 +7,7 @@ export const festival = {
   timing: 'November 2026',
   location: 'Breckenridge, Colorado',
   email: 'Luke@AstroTours.org',
+  breckenridgeTourUrl: 'https://www.astrotours.org/breckenridge',
   description: 'Look back at Breck Sky Fest, Summit County’s astronomy and dark-sky festival, held November 11–30, 2026, in Breckenridge and Frisco. Explore the full program and meet the sponsors and partners who made it possible.',
 };
 
@@ -206,12 +207,12 @@ export const experiences: Experience[] = [
     slug: 'astrotours-stargazing-beaver-run', title: 'AstroTours Stargazing at Beaver Run', subtitle: 'A guided night under the stars', category: 'Guided astronomy tour', filters: ['night', 'family'], accent: 'blue',
     image: 'friends-telescope', alt: 'Guests beside a telescope at an AstroTours astronomy program', icon: 'stars', status: 'Past event · November 18', past: true,
     date: 'Wednesday, November 18, 2026', time: '5:30–7:15 PM MST', venue: 'Beaver Run Resort',
-    ctaHref: 'https://www.astrotours.org/booking-form?referral=next_available_widget&bookings_sessionId=2mmoW0vwKcSFyxtOfCdKJxN7an24zMshm9KCnjBHzdQOldhQ7rGjz0RFTICH64XoLN77DRV6UuUUN1BDZlJ0s0ZpvnC4GecpGJTx&bookings_timezone=America/Denver', ctaLabel: 'Book November 18 Stargazing',
+    ctaHref: festival.breckenridgeTourUrl, ctaLabel: 'Check Breckenridge stargazing dates',
     summary: 'A guided AstroTours stargazing tour at Beaver Run Resort during the festival month.',
     description: ['Enjoy an evening under the stars with AstroTours astronomers at Beaver Run Resort on Wednesday, November 18.', 'Explore the night sky through guided telescope viewing, constellation pointing, and astronomy stories, with time to ask questions.', 'This regular AstroTours Breckenridge tour is included in the festival calendar as another way to enjoy astronomy during November. It is a paid tour booked directly through AstroTours.'],
     highlights: ['Guided telescope viewing with AstroTours astronomers', 'Constellation pointing and astronomy stories', 'Stargazing between the November 11 kickoff and November 27–28 main weekend'],
     audience: 'Families, visitors, and curious locals', admission: 'From $57 per person · book through AstroTours', duration: '1 hour 45 minutes',
-    practical: 'This November 18 event has ended. Visit AstroTours.org for current tour dates and booking information.',
+    practical: 'This November 18 event has ended. Check current dates for the Breckenridge Dark Sky Tour.',
     opportunity: 'Hosted by AstroTours at Beaver Run Resort. Contact AstroTours with tour or accessibility questions.',
   },
   {
